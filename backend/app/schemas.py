@@ -1,25 +1,23 @@
-﻿from typing import Literal
+from datetime import datetime
+from typing import List, Optional
 from pydantic import BaseModel, Field
 
 
-class ScanRequest(BaseModel):
-    content: str = Field(
-        ...,
-        min_length=3,
-        max_length=10000
-    )
-
-    content_type: Literal[
-        "url",
-        "message",
-        "email"
-    ] = "message"
+class CallAnalyzeRequest(BaseModel):
+    transcript: str = Field(..., min_length=5, description="Call transcript or suspicious message text")
+    caller_number: Optional[str] = Field(default="Unknown", description="Incoming caller ID or phone number")
+    model: str = Field(default="llama3.2", description="Local Ollama model name")
 
 
-class ScanResponse(BaseModel):
-    status: str
-    risk_level: str
-    risk_score: int
-    explanation: str
-    detected_urls: list[str]
-    content_type: str
+class CallAnalysisResponse(BaseModel):
+    id: int
+    caller_number: str
+    risk_score: int = Field(..., ge=0, le=100)
+    risk_level: str  # Low, Medium, High, Critical
+    is_scam: bool
+    scam_type: str
+    indicators: List[str]
+    summary: str
+    recommended_action: str
+    model_used: str
+    created_at: datetime
